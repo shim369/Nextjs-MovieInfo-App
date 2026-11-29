@@ -83,6 +83,10 @@ a { color: inherit; text-decoration: none }
 .h-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(46px, 6.4vw, 90px); line-height: .95; letter-spacing: .01em; text-transform: uppercase;
   background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .5)) }
 .h-title.jp { font-family: var(--jp); font-weight: 900; letter-spacing: -.01em; line-height: 1.08; font-size: clamp(40px, 5.2vw, 74px) }
+.h-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: .04em }
+.h-title.long { font-size: clamp(36px, 4.4vw, 64px) }
+.h-title.jp.long { font-size: clamp(30px, 3.6vw, 52px) }
+.h-over { margin: 12px 0 10px; font-size: 14px; line-height: 1.7; color: #cfcfd4; max-width: 34em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
 .h-tag { margin: 12px 0 6px; font-family: var(--cond); font-size: clamp(15px, 1.4vw, 19px); letter-spacing: .04em; text-transform: uppercase; color: #e8e8ea }
 .h-meta { display: flex; gap: 14px; align-items: center; font-size: 13px; color: var(--mute); margin-bottom: 22px; flex-wrap: wrap }
 .h-meta .star { color: var(--gold-2) }

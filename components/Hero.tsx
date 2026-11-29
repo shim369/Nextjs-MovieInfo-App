@@ -34,6 +34,7 @@ export function Hero({ items }: { items: Movie[] }) {
   // サンプル作品 (日本語表示) は英題を大きく、日本語題を小見出しに
   const kicker = lang === 'ja' && !!m.sample && !!m.originalTitle
   const latin = lang === 'en' || kicker
+  const heading = (kicker ? m.originalTitle : m.title) ?? m.title
   const added = inList(m.id)
 
   return (
@@ -55,8 +56,8 @@ export function Hero({ items }: { items: Movie[] }) {
       <div className="h-copy">
         <div className={`h-swap${out ? ' out' : ''}`} aria-live="polite">
           <div className="h-kick"><i /><span>{kicker ? m.title : 'Featured'}</span></div>
-          <h1 className={`h-title${latin ? '' : ' jp'}`}>{kicker ? m.originalTitle : m.title}</h1>
-          <p className="h-tag">{m.tagline || m.overview.slice(0, 46)}</p>
+          <h1 className={`h-title${latin ? '' : ' jp'}${[...heading].length > (latin ? 22 : 12) ? ' long' : ''}`}>{heading}</h1>
+          {m.tagline ? <p className="h-tag">{m.tagline}</p> : m.overview ? <p className="h-over">{m.overview}</p> : null}
           <div className="h-meta">
             <span className="star">★ {fmtRating(m.rating)}</span>
             <span className="dot" />
