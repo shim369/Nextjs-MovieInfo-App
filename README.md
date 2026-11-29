@@ -4,7 +4,7 @@
 
 **▶ Demo: https://next-movieinfo.vercel.app**
 
-![Screenshot](docs/screenshot.png)
+![Screenshot](docs/screenshot-en.jpg)
 
 A movie information app built with Next.js (App Router), TypeScript and the [TMDB API](https://www.themoviedb.org/documentation/api).
 It shows now-playing, trending and popular movies in Japanese, in a dark, cinema-style UI with search, details and trailers.

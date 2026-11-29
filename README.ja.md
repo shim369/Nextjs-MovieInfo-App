@@ -4,7 +4,7 @@
 
 **▶ デモ: https://next-movieinfo.vercel.app**
 
-![スクリーンショット](docs/screenshot.png)
+![スクリーンショット](docs/screenshot-ja.jpg)
 
 Next.js(App Router)・TypeScript・[TMDB API](https://www.themoviedb.org/documentation/api) で作った映画情報アプリです。
 上映中・トレンド・人気の映画を、映画館のようなダークな画面に日本語で表示し、検索・詳細・予告編を見られます。
