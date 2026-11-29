@@ -32,12 +32,10 @@ Google でログイン(Supabase Auth)すると、マイリストを保存した�
 
 ## 起動方法
 
-Node.js 24 が必要です。`.env.local` を作ります。
+Node.js 24 が必要です。`.env.example` をコピーして `.env.local` を作り、値を入れます。
 
 ```bash
-TMDB_API_KEY=your-tmdb-api-key
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+cp .env.example .env.local
 ```
 
 ```bash

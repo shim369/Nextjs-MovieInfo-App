@@ -32,12 +32,10 @@ Users can sign in with Google (Supabase Auth), keep a watchlist and edit their p
 
 ## Getting started
 
-Requires Node.js 24. Create `.env.local`:
+Requires Node.js 24. Copy `.env.example` to `.env.local` and fill in the values:
 
 ```bash
-TMDB_API_KEY=your-tmdb-api-key
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+cp .env.example .env.local
 ```
 
 ```bash
