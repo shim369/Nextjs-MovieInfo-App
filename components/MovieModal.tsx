@@ -10,7 +10,7 @@ import { CloseIcon, PlayIcon } from './icons'
 type Load = { status: 'loading' } | { status: 'error' } | { status: 'done'; d: MovieDetail }
 
 function Content({ m }: { m: Movie }) {
-  const { toggleList, inList, toast } = useApp()
+  const { toggleList, inList, toast, lang, t } = useApp()
   const [load, setLoad] = useState<Load>({ status: 'loading' })
 
   useEffect(() => {
@@ -30,11 +30,11 @@ function Content({ m }: { m: Movie }) {
   const added = inList(m.id)
   const rows: [string, string][] = d
     ? [
-        ['キャスト', d.cast.join('、') || '—'],
-        ['ジャンル', d.genres.join('、') || '—'],
-        ['上映時間', d.runtime ? `${d.runtime}分` : '—'],
-        ['公開日', fmtDate(d.releaseDate)],
-        ['製作国', d.countries.join('、') || '—'],
+        [t.dl.cast, d.cast.join(t.sep) || '—'],
+        [t.dl.genre, d.genres.join(t.sep) || '—'],
+        [t.dl.runtime, d.runtime ? t.minutes(d.runtime) : '—'],
+        [t.dl.release, fmtDate(d.releaseDate, lang)],
+        [t.dl.country, d.countries.join(t.sep) || '—'],
       ]
     : []
 
@@ -46,7 +46,7 @@ function Content({ m }: { m: Movie }) {
         {d && (d.trailerKey ? (
           <iframe
             src={`https://www.youtube.com/embed/${encodeURIComponent(d.trailerKey)}`}
-            title={`${d.title} 予告編`}
+            title={t.trailer(d.title)}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
           />
@@ -60,13 +60,13 @@ function Content({ m }: { m: Movie }) {
           <div className="m-en">
             {[d?.originalTitle ?? m.originalTitle, `★ ${fmtRating(d?.rating ?? m.rating)}`].filter(Boolean).join('  ·  ')}
           </div>
-          <p className="m-over">{d ? d.overview || 'あらすじは準備中です。' : ''}</p>
+          <p className="m-over">{d ? d.overview || t.noOverview : ''}</p>
           <div className="h-btns">
-            <button type="button" className="btn btn-gold" onClick={() => toast('再生機能はデモでは利用できません')}>
-              <PlayIcon />Watch Now
+            <button type="button" className="btn btn-gold" onClick={() => toast(t.toast.playDemo)}>
+              <PlayIcon />{t.watchNow}
             </button>
             <button type="button" className={`btn btn-ghost${added ? ' added' : ''}`} onClick={() => toggleList(d ?? m)}>
-              {added ? '✓ マイリスト追加済み' : '＋ Watchlist'}
+              {added ? t.added : t.addShort}
             </button>
           </div>
         </div>
@@ -81,7 +81,7 @@ function Content({ m }: { m: Movie }) {
 }
 
 export function MovieModal() {
-  const { current, closeMovie } = useApp()
+  const { current, closeMovie, lang, t } = useApp()
   // 閉じるアニメーション中も中身を残すため、最後に開いた作品を覚えておく
   const [shown, setShown] = useState<Movie | null>(null)
   if (current && current !== shown) setShown(current)
@@ -115,10 +115,10 @@ export function MovieModal() {
     <div className={`modal${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-hidden={!open} inert={!open}>
       <div className="modal-bg" onClick={closeMovie} />
       <div className="modal-box">
-        <button ref={closeBtn} type="button" className="m-close" aria-label="閉じる" onClick={closeMovie}>
+        <button ref={closeBtn} type="button" className="m-close" aria-label={t.close} onClick={closeMovie}>
           <CloseIcon />
         </button>
-        {shown && <Content key={shown.id} m={shown} />}
+        {shown && <Content key={`${shown.id}-${lang}`} m={shown} />}
       </div>
     </div>
   )

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import type { Profile } from '@/lib/types'
 import { fmtDate } from '@/lib/format'
+import { countryLabel } from '@/lib/countries'
 import { useApp } from '../AppProvider'
 import { MovieRow } from '../MovieRow'
 import { SettingsForm } from './SettingsForm'
@@ -16,7 +17,7 @@ interface Props {
 }
 
 export function ProfileView({ userId, email, googleName, googleAvatar, profile }: Props) {
-  const { watchlist, signOut } = useApp()
+  const { watchlist, signOut, lang, t } = useApp()
   const [tab, setTab] = useState<'list' | 'settings'>(profile ? 'list' : 'settings')
   const name = profile?.nickname || googleName || email
   const avatar = profile?.avatar_url || googleAvatar
@@ -29,29 +30,29 @@ export function ProfileView({ userId, email, googleName, googleAvatar, profile }
           {avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : [...name][0]}
         </span>
         <div>
-          <h1 className="p-name">ようこそ、{name} さん</h1>
+          <h1 className="p-name">{t.welcome(name)}</h1>
           <div className="p-sub">
-            {profile?.country && <span>{profile.country}</span>}
-            {profile?.birthdate && <span>{fmtDate(profile.birthdate.slice(0, 10))} 生まれ</span>}
-            <span>マイリスト {watchlist.length} 作品</span>
+            {profile?.country && <span>{countryLabel(profile.country, lang)}</span>}
+            {profile?.birthdate && <span>{t.born(fmtDate(profile.birthdate.slice(0, 10), lang))}</span>}
+            <span>{t.listCount(watchlist.length)}</span>
           </div>
         </div>
-        <button type="button" className="btn btn-ghost" onClick={signOut}>ログアウト</button>
+        <button type="button" className="btn btn-ghost" onClick={signOut}>{t.logout}</button>
       </div>
 
       <div className="tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'list'} onClick={() => setTab('list')}>マイリスト</button>
-        <button type="button" role="tab" aria-selected={tab === 'settings'} onClick={() => setTab('settings')}>プロフィール設定</button>
+        <button type="button" role="tab" aria-selected={tab === 'list'} onClick={() => setTab('list')}>{t.tabList}</button>
+        <button type="button" role="tab" aria-selected={tab === 'settings'} onClick={() => setTab('settings')}>{t.tabSettings}</button>
       </div>
 
       {tab === 'list' ? (
         <MovieRow
           id="row-list"
-          title="マイリスト"
-          sub="My List"
+          title={t.rows.list[0]}
+          sub={t.rows.list[1]}
           items={watchlist}
           instant
-          emptyText="まだ作品がありません。ホームのカードの ＋ で追加できます。"
+          emptyText={t.emptyListProfile}
         />
       ) : (
         <SettingsForm userId={userId} initial={profile} fallbackAvatar={googleAvatar} />

@@ -2,14 +2,11 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import countries from 'i18n-iso-countries'
-import ja from 'i18n-iso-countries/langs/ja.json'
 import type { Profile } from '@/lib/types'
 import { getBrowserSupabase } from '@/lib/supabase/client'
 import { saveProfile, uploadAvatar } from '@/lib/supabase/data'
 import { useApp } from '../AppProvider'
-
-countries.registerLocale(ja)
+import { countryOptions } from '@/lib/countries'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -21,7 +18,7 @@ interface Props {
 
 export function SettingsForm({ userId, initial, fallbackAvatar }: Props) {
   const router = useRouter()
-  const { reloadProfile, toast } = useApp()
+  const { reloadProfile, toast, lang, t } = useApp()
   const [nickname, setNickname] = useState(initial?.nickname ?? '')
   const [country, setCountry] = useState(initial?.country ?? '')
   const [avatarUrl, setAvatarUrl] = useState(initial?.avatar_url || fallbackAvatar)
@@ -32,10 +29,7 @@ export function SettingsForm({ userId, initial, fallbackAvatar }: Props) {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ text: string; err?: boolean } | null>(null)
 
-  const countryNames = useMemo(
-    () => Object.values(countries.getNames('ja')).sort((a, b) => a.localeCompare(b, 'ja')),
-    [],
-  )
+  const options = useMemo(() => countryOptions(lang), [lang])
   const thisYear = new Date().getFullYear()
   // 18 歳以上のみ選択できる (旧版と同じ仕様)
   const years = Array.from({ length: thisYear - 18 - 1900 + 1 }, (_, i) => thisYear - 18 - i)
@@ -44,14 +38,14 @@ export function SettingsForm({ userId, initial, fallbackAvatar }: Props) {
   const onAvatar = async (file: File | undefined) => {
     const sb = getBrowserSupabase()
     if (!file || !sb) return
-    if (!file.type.startsWith('image/')) return setMsg({ text: '画像ファイルを選んでください', err: true })
+    if (!file.type.startsWith('image/')) return setMsg({ text: t.form.notImage, err: true })
     setBusy(true)
     try {
       setAvatarUrl(await uploadAvatar(sb, userId, file))
-      setMsg({ text: '画像をアップロードしました。「保存する」で反映されます。' })
+      setMsg({ text: t.form.uploaded })
     } catch (err) {
       console.error(err)
-      setMsg({ text: '画像をアップロードできませんでした', err: true })
+      setMsg({ text: t.form.uploadFail, err: true })
     } finally {
       setBusy(false)
     }
@@ -61,17 +55,17 @@ export function SettingsForm({ userId, initial, fallbackAvatar }: Props) {
     e.preventDefault()
     const sb = getBrowserSupabase()
     if (!sb) return
-    if (!nickname.trim()) return setMsg({ text: 'ニックネームを入力してください', err: true })
+    if (!nickname.trim()) return setMsg({ text: t.form.needNickname, err: true })
     setBusy(true)
     try {
       await saveProfile(sb, userId, { nickname: nickname.trim(), birthdate, country, avatar_url: avatarUrl })
       await reloadProfile()
       router.refresh()
-      setMsg({ text: 'プロフィールを保存しました' })
-      toast('プロフィールを保存しました')
+      setMsg({ text: t.toast.saved })
+      toast(t.toast.saved)
     } catch (err) {
       console.error(err)
-      setMsg({ text: '保存できませんでした', err: true })
+      setMsg({ text: t.form.saveFail, err: true })
     } finally {
       setBusy(false)
     }
@@ -82,31 +76,31 @@ export function SettingsForm({ userId, initial, fallbackAvatar }: Props) {
       <div className="avatar-pick">
         <span className="avatar p-avatar">
           {/* eslint-disable-next-line @next/next/no-img-element -- Supabase Storage の署名付き URL */}
-          {avatarUrl ? <img src={avatarUrl} alt="アバター" referrerPolicy="no-referrer" /> : 'No'}
+          {avatarUrl ? <img src={avatarUrl} alt={t.form.avatar} referrerPolicy="no-referrer" /> : 'No'}
         </span>
         <label className="btn btn-ghost">
-          画像を選択
+          {t.form.pickImage}
           <input type="file" accept="image/*" disabled={busy} onChange={(e) => onAvatar(e.target.files?.[0])} />
         </label>
       </div>
 
       <label className="field">
-        <span>ニックネーム</span>
+        <span>{t.form.nickname}</span>
         <input className="input" value={nickname} maxLength={40} onChange={(e) => setNickname(e.target.value)} />
       </label>
 
       <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
-        <span>生年月日</span>
+        <span>{t.form.birthdate}</span>
         <div className="inline">
-          <select className="input" aria-label="年" value={birth.y} onChange={(e) => setBirth({ ...birth, y: e.target.value })}>
+          <select className="input" aria-label={t.form.year} value={birth.y} onChange={(e) => setBirth({ ...birth, y: e.target.value })}>
             <option value="">----</option>
             {years.map((y) => <option key={y} value={String(y)}>{y}</option>)}
           </select>
-          <select className="input" aria-label="月" value={birth.m} onChange={(e) => setBirth({ ...birth, m: e.target.value })}>
+          <select className="input" aria-label={t.form.month} value={birth.m} onChange={(e) => setBirth({ ...birth, m: e.target.value })}>
             <option value="">--</option>
             {Array.from({ length: 12 }, (_, i) => pad(i + 1)).map((m) => <option key={m} value={m}>{Number(m)}</option>)}
           </select>
-          <select className="input" aria-label="日" value={birth.d} onChange={(e) => setBirth({ ...birth, d: e.target.value })}>
+          <select className="input" aria-label={t.form.day} value={birth.d} onChange={(e) => setBirth({ ...birth, d: e.target.value })}>
             <option value="">--</option>
             {Array.from({ length: 31 }, (_, i) => pad(i + 1)).map((d) => <option key={d} value={d}>{Number(d)}</option>)}
           </select>
@@ -114,15 +108,15 @@ export function SettingsForm({ userId, initial, fallbackAvatar }: Props) {
       </fieldset>
 
       <label className="field">
-        <span>居住国</span>
+        <span>{t.form.country}</span>
         <select className="input" value={country} onChange={(e) => setCountry(e.target.value)}>
           <option value="">--</option>
-          {countryNames.map((c) => <option key={c} value={c}>{c}</option>)}
+          {options.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
         </select>
       </label>
 
       <div className="h-btns">
-        <button type="submit" className="btn btn-gold" disabled={busy}>{busy ? '処理中…' : '保存する'}</button>
+        <button type="submit" className="btn btn-gold" disabled={busy}>{busy ? t.form.busy : t.form.save}</button>
       </div>
       {msg && <p className={`form-msg${msg.err ? ' err' : ''}`} role="status">{msg.text}</p>}
     </form>

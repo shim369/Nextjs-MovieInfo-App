@@ -8,7 +8,7 @@ import { Backdrop } from './Backdrop'
 import { PlayIcon } from './icons'
 
 export function Hero({ items }: { items: Movie[] }) {
-  const { openMovie, toggleList, inList } = useApp()
+  const { openMovie, toggleList, inList, lang, t } = useApp()
   const [index, setIndex] = useState(0) // 表示中のスライド
   const [textIndex, setTextIndex] = useState(0) // テキストは少し遅れて切り替える
   const [out, setOut] = useState(false)
@@ -31,14 +31,16 @@ export function Hero({ items }: { items: Movie[] }) {
   }
 
   const m = items[textIndex]
-  const useEn = !!m.sample && !!m.originalTitle
+  // サンプル作品 (日本語表示) は英題を大きく、日本語題を小見出しに
+  const kicker = lang === 'ja' && !!m.sample && !!m.originalTitle
+  const latin = lang === 'en' || kicker
   const added = inList(m.id)
 
   return (
     <section
       className="hero"
       id="home"
-      aria-label="注目作品"
+      aria-label={t.featured}
       onMouseEnter={() => (hover.current = true)}
       onMouseLeave={() => (hover.current = false)}
     >
@@ -52,24 +54,24 @@ export function Hero({ items }: { items: Movie[] }) {
 
       <div className="h-copy">
         <div className={`h-swap${out ? ' out' : ''}`} aria-live="polite">
-          <div className="h-kick"><i /><span>{useEn ? m.title : 'Featured'}</span></div>
-          <h1 className={`h-title${useEn ? '' : ' jp'}`}>{useEn ? m.originalTitle : m.title}</h1>
+          <div className="h-kick"><i /><span>{kicker ? m.title : 'Featured'}</span></div>
+          <h1 className={`h-title${latin ? '' : ' jp'}`}>{kicker ? m.originalTitle : m.title}</h1>
           <p className="h-tag">{m.tagline || m.overview.slice(0, 46)}</p>
           <div className="h-meta">
             <span className="star">★ {fmtRating(m.rating)}</span>
             <span className="dot" />
             <span>{m.genre}</span>
             <span className="dot" />
-            <span>{fmtDate(m.releaseDate)}</span>
-            {m.runtime ? (<><span className="dot" /><span>{m.runtime}分</span></>) : null}
+            <span>{fmtDate(m.releaseDate, lang)}</span>
+            {m.runtime ? (<><span className="dot" /><span>{t.minutes(m.runtime)}</span></>) : null}
           </div>
         </div>
         <div className="h-btns">
           <button type="button" className="btn btn-gold" onClick={() => openMovie(items[index])}>
-            <PlayIcon />Watch Now
+            <PlayIcon />{t.watchNow}
           </button>
           <button type="button" className={`btn btn-ghost${added ? ' added' : ''}`} onClick={() => toggleList(m)}>
-            {added ? '✓ マイリスト追加済み' : '＋ Add to Watchlist'}
+            {added ? t.added : t.addWatchlist}
           </button>
         </div>
       </div>
@@ -80,7 +82,7 @@ export function Hero({ items }: { items: Movie[] }) {
             key={it.id}
             type="button"
             className={k === index ? 'on' : undefined}
-            aria-label={`注目作品 ${k + 1}`}
+            aria-label={t.featuredN(k + 1)}
             aria-current={k === index}
             onClick={() => go(k)}
           >

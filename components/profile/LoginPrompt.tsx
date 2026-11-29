@@ -3,11 +3,11 @@
 import { useApp } from '../AppProvider'
 
 export function LoginPrompt() {
-  const { signIn } = useApp()
+  const { signIn, t } = useApp()
   return (
     <div className="center">
-      <p>マイページを見るにはログインしてください。</p>
-      <button type="button" className="btn btn-gold" onClick={signIn}>Googleでログイン</button>
+      <p>{t.loginPrompt}</p>
+      <button type="button" className="btn btn-gold" onClick={signIn}>{t.loginGoogle}</button>
     </div>
   )
 }

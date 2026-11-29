@@ -1,11 +1,14 @@
 import Link from 'next/link'
+import { getLang } from '@/lib/lang'
+import { DICT } from '@/lib/i18n'
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = DICT[await getLang()]
   return (
     <main className="page">
       <div className="center">
-        <p>ページが見つかりませんでした。</p>
-        <Link href="/" className="btn btn-ghost">ホームへ戻る</Link>
+        <p>{t.pageNotFound}</p>
+        <Link href="/" className="btn btn-ghost">{t.backHome}</Link>
       </div>
     </main>
   )

@@ -1,4 +1,5 @@
 import type { Movie, MovieDetail } from './types'
+import type { Lang } from './i18n'
 
 /** TMDB_API_KEY が未設定のときに表示する架空作品 */
 type Row = [title: string, en: string, genre: string, overview: string, tagline: string]
@@ -64,18 +65,46 @@ const build = (rows: Row[], off: number): MovieDetail[] =>
     }
   })
 
-export const SAMPLE_NOW = build(NOW, 0)
-export const SAMPLE_POPULAR = build(POPULAR, NOW.length)
-export const SAMPLE_ALL: MovieDetail[] = [...SAMPLE_NOW, ...SAMPLE_POPULAR]
+const SAMPLE_NOW = build(NOW, 0)
+const SAMPLE_POPULAR = build(POPULAR, NOW.length)
+const SAMPLE_ALL: MovieDetail[] = [...SAMPLE_NOW, ...SAMPLE_POPULAR]
 
-export const sampleTrending = (): Movie[] =>
-  [...SAMPLE_POPULAR].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 10)
+const GENRE_EN: Record<string, string> = {
+  ドラマ: 'Drama', 青春: 'Coming of Age', 時代劇: 'Period Drama', ロマンス: 'Romance', ファンタジー: 'Fantasy',
+  ミステリー: 'Mystery', サスペンス: 'Thriller', アクション: 'Action', アドベンチャー: 'Adventure', SF: 'Sci-Fi',
+  ホラー: 'Horror', コメディ: 'Comedy', アニメーション: 'Animation',
+}
+const COUNTRY_EN: Record<string, string> = { 日本: 'Japan', フランス: 'France', 台湾: 'Taiwan', アメリカ: 'United States' }
 
-export const findSample = (id: string) => SAMPLE_ALL.find((m) => m.id === id)
+/** 英語表示ではタイトル・ジャンル・国名を英語に (あらすじは日本語のまま) */
+function localize(m: MovieDetail, lang: Lang): MovieDetail {
+  if (lang === 'ja') return m
+  const genre = GENRE_EN[m.genre] ?? m.genre
+  return {
+    ...m,
+    title: m.originalTitle ?? m.title,
+    originalTitle: m.title,
+    genre,
+    genres: [genre],
+    countries: m.countries.map((c) => c.split(', ').map((x) => COUNTRY_EN[x] ?? x).join(', ')),
+  }
+}
 
-export const searchSample = (q: string): Movie[] => {
+export const sampleLists = (lang: Lang) => {
+  const now = SAMPLE_NOW.map((m) => localize(m, lang))
+  const popular = SAMPLE_POPULAR.map((m) => localize(m, lang))
+  const trending: Movie[] = [...popular].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 10)
+  return { now, popular, trending }
+}
+
+export const findSample = (id: string, lang: Lang) => {
+  const m = SAMPLE_ALL.find((x) => x.id === id)
+  return m && localize(m, lang)
+}
+
+export const searchSample = (q: string, lang: Lang): Movie[] => {
   const needle = q.toLowerCase()
   return SAMPLE_ALL.filter((m) =>
-    [m.title, m.originalTitle, m.overview, m.genre, ...m.cast].join(' ').toLowerCase().includes(needle),
-  )
+    [m.title, m.originalTitle, m.overview, m.genre, GENRE_EN[m.genre], ...m.cast].join(' ').toLowerCase().includes(needle),
+  ).map((m) => localize(m, lang))
 }

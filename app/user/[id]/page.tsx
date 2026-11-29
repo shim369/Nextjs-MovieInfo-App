@@ -1,20 +1,25 @@
 import type { Metadata } from 'next'
+import { getLang } from '@/lib/lang'
+import { DICT } from '@/lib/i18n'
 import { redirect } from 'next/navigation'
 import { getServerSupabase } from '@/lib/supabase/server'
 import { getProfile } from '@/lib/supabase/data'
 import { LoginPrompt } from '@/components/profile/LoginPrompt'
 import { ProfileView } from '@/components/profile/ProfileView'
 
-export const metadata: Metadata = { title: 'マイページ' }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: DICT[await getLang()].mypage }
+}
 
 export default async function UserPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await getServerSupabase()
+  const t = DICT[await getLang()]
 
   if (!supabase) {
     return (
       <main className="page">
-        <div className="center"><p>ログイン機能を使うには Supabase の環境変数を設定してください。</p></div>
+        <div className="center"><p>{t.supabaseOff}</p></div>
       </main>
     )
   }

@@ -17,6 +17,7 @@ Users can sign in with Google (Supabase Auth), keep a watchlist and edit their p
 - Movie details in a modal: overview, cast and the YouTube trailer
 - Watchlist: saved to Supabase when signed in, to `localStorage` for guests
 - Google sign-in with Supabase Auth, and a profile page (nickname, birthdate, country, avatar upload)
+- Japanese / English toggle in the top bar (UI text and TMDB data; saved in a cookie)
 - Sample mode: without `TMDB_API_KEY`, the app shows fictional sample movies
 
 ## Tech stack

@@ -11,7 +11,7 @@ const PROGRESS = [62, 25, 80, 40]
 
 export function HomeClient({ lists }: { lists: HomeLists }) {
   const { now, popular, trending, isSample } = lists
-  const { watchlist, search } = useApp()
+  const { watchlist, search, t } = useApp()
   const rowsRef = useRef<HTMLElement>(null)
 
   const cont = useMemo(() => [...now.slice(3, 5), ...popular.slice(4, 6)], [now, popular])
@@ -41,41 +41,41 @@ export function HomeClient({ lists }: { lists: HomeLists }) {
         {search && (
           <MovieRow
             id="row-search"
-            title={`「${search.q}」の検索結果`}
-            sub={search.loading ? '検索中…' : `${search.items.length}件`}
+            title={t.searchTitle(search.q)}
+            sub={search.loading ? t.searching : t.count(search.items.length)}
             items={search.items}
             instant
-            emptyText={search.loading ? '検索中…' : '該当する作品が見つかりませんでした。'}
+            emptyText={search.loading ? t.searching : t.notFoundSearch}
           />
         )}
         {isSample && (
-          <p className="notice">TMDB_API_KEY が未設定のため、架空作品のサンプルを表示しています。</p>
+          <p className="notice">{t.sampleNotice}</p>
         )}
         {cont.length > 0 && (
           <MovieRow
             id="row-cont"
-            title="視聴を続ける"
-            sub="Continue Watching"
+            title={t.rows.cont[0]}
+            sub={t.rows.cont[1]}
             items={cont}
             opts={(m, i) => {
               const p = PROGRESS[i]
-              return { progress: p, side: p >= 50 ? `${p}% 視聴済み` : `残り${Math.round((m.runtime ?? 110) * (1 - p / 100))}分` }
+              return { progress: p, side: p >= 50 ? t.watched(p) : t.left(Math.round((m.runtime ?? 110) * (1 - p / 100))) }
             }}
           />
         )}
-        <MovieRow id="row-trend" title="今週のトレンド" sub="Trending This Week" items={trending} opts={(_, i) => ({ rank: i + 1 })} />
-        <MovieRow id="row-now" title="新着映画" sub="New Releases" items={now} />
-        <MovieRow id="row-pop" title="人気映画" sub="Popular" items={popular} />
+        <MovieRow id="row-trend" title={t.rows.trend[0]} sub={t.rows.trend[1]} items={trending} opts={(_, i) => ({ rank: i + 1 })} />
+        <MovieRow id="row-now" title={t.rows.now[0]} sub={t.rows.now[1]} items={now} />
+        <MovieRow id="row-pop" title={t.rows.pop[0]} sub={t.rows.pop[1]} items={popular} />
         <MovieRow
           id="row-list"
-          title="マイリスト"
-          sub="My List"
+          title={t.rows.list[0]}
+          sub={t.rows.list[1]}
           items={watchlist}
           instant
-          emptyText="まだ作品がありません。カードの ＋ で追加できます。"
+          emptyText={t.emptyList}
         />
         {genreRows.map(([genre, items]) => (
-          <MovieRow key={genre} id={`row-g-${genre}`} title={genre} sub="Genre Picks" items={items} />
+          <MovieRow key={genre} id={`row-g-${genre}`} title={genre} sub={t.rows.genre} items={items} />
         ))}
       </main>
     </>

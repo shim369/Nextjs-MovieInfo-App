@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import type { Movie } from '@/lib/types'
 import { MovieCard, type CardOpts } from './MovieCard'
 import { ChevronIcon } from './icons'
+import { useApp } from './AppProvider'
 
 interface Props {
   id: string
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function MovieRow({ id, title, sub, items, opts, instant, emptyText }: Props) {
+  const { t } = useApp()
   const sec = useRef<HTMLElement>(null)
   const track = useRef<HTMLDivElement>(null)
 
@@ -47,8 +49,8 @@ export function MovieRow({ id, title, sub, items, opts, instant, emptyText }: Pr
         <h2 id={`${id}-h`}>{title}{sub && <small>{sub}</small>}</h2>
         {items.length > 0 && (
           <div className="row-nav">
-            <button type="button" aria-label="前へ" onClick={() => scroll(-1)}><ChevronIcon dir={-1} /></button>
-            <button type="button" aria-label="次へ" onClick={() => scroll(1)}><ChevronIcon dir={1} /></button>
+            <button type="button" aria-label={t.prev} onClick={() => scroll(-1)}><ChevronIcon dir={-1} /></button>
+            <button type="button" aria-label={t.next} onClick={() => scroll(1)}><ChevronIcon dir={1} /></button>
           </div>
         )}
       </div>
@@ -57,7 +59,7 @@ export function MovieRow({ id, title, sub, items, opts, instant, emptyText }: Pr
           {items.map((m, i) => <MovieCard key={m.id} m={m} {...opts?.(m, i)} />)}
         </div>
       ) : (
-        <div className="empty">{emptyText ?? 'まだ作品がありません。'}</div>
+        <div className="empty">{emptyText ?? t.empty}</div>
       )}
     </section>
   )

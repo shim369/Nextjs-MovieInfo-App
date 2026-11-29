@@ -13,14 +13,14 @@ export interface CardOpts {
 }
 
 export function MovieCard({ m, rank, progress, side }: { m: Movie } & CardOpts) {
-  const { openMovie, toggleList, inList } = useApp()
+  const { openMovie, toggleList, inList, t } = useApp()
   const added = inList(m.id)
   return (
     <div
       className="card"
       role="button"
       tabIndex={0}
-      aria-label={`${m.title} の詳細`}
+      aria-label={t.detailsOf(m.title)}
       onClick={() => openMovie(m)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -41,12 +41,12 @@ export function MovieCard({ m, rank, progress, side }: { m: Movie } & CardOpts) 
         </span>
       </div>
       <div className="c-hover">
-        <button type="button" tabIndex={-1} title="詳細" aria-hidden="true"><PlayIcon /></button>
+        <button type="button" tabIndex={-1} title={t.details} aria-hidden="true"><PlayIcon /></button>
         <button
           type="button"
           tabIndex={-1}
           aria-hidden="true"
-          title={added ? 'マイリストから外す' : 'マイリストに追加'}
+          title={added ? t.listRemove : t.listAdd}
           className={added ? 'added' : undefined}
           onClick={(e) => {
             e.stopPropagation()

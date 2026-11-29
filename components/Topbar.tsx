@@ -16,7 +16,7 @@ const NAV = [
 ]
 
 export function Topbar() {
-  const { user, profile, signIn, setSearch, toast } = useApp()
+  const { user, profile, signIn, setSearch, toast, lang, setLang, t } = useApp()
   const pathname = usePathname()
   const router = useRouter()
   const isHome = pathname === '/'
@@ -74,7 +74,7 @@ export function Topbar() {
       console.error(err)
       if (id === reqId.current) {
         setSearch(null)
-        toast('検索に失敗しました')
+        toast(t.toast.searchFail)
       }
     }
   }
@@ -90,13 +90,13 @@ export function Topbar() {
     }
   }
 
-  const name = profile?.nickname || user?.user_metadata?.full_name || user?.email || 'ユーザー'
+  const name = profile?.nickname || user?.user_metadata?.full_name || user?.email || t.user
   const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url
 
   return (
     <header className={`topbar${scrolled ? ' scrolled' : ''}${isHome ? '' : ' solid'}`}>
       <Link href="/" className="logo">MOVIE INFO</Link>
-      <nav className="pill" aria-label="メイン">
+      <nav className="pill" aria-label={t.mainNav}>
         {NAV.map((n) => (
           <Link key={n.id} href={n.href} className={isHome && active === n.id ? 'on' : undefined}>
             {n.label}
@@ -104,18 +104,28 @@ export function Topbar() {
         ))}
       </nav>
       <div className="right">
+        <button
+          type="button"
+          className="lang"
+          onClick={() => setLang(lang === 'ja' ? 'en' : 'ja')}
+          aria-label={t.switchTo}
+          title={t.switchTo}
+        >
+          <span className={lang === 'ja' ? 'on' : undefined}>JA</span>
+          <span className={lang === 'en' ? 'on' : undefined}>EN</span>
+        </button>
         {user ? (
-          <Link href={`/user/${user.id}`} className="user" aria-label="マイページ">
+          <Link href={`/user/${user.id}`} className="user" aria-label={t.mypage}>
             <span className="avatar">
               {/* eslint-disable-next-line @next/next/no-img-element -- Supabase/Google の任意ホストの画像 */}
               {avatarUrl ? <img src={avatarUrl} alt="" referrerPolicy="no-referrer" /> : [...name][0]}
             </span>
-            <div><small>マイページ</small><b>{name}</b></div>
+            <div><small>{t.mypage}</small><b>{name}</b></div>
           </Link>
         ) : (
-          <button type="button" className="user" onClick={signIn} aria-label="Googleでログイン">
+          <button type="button" className="user" onClick={signIn} aria-label={t.loginGoogle}>
             <span className="avatar">G</span>
-            <div><small>ゲスト</small><b>ログイン</b></div>
+            <div><small>{t.guest}</small><b>{t.login}</b></div>
           </button>
         )}
         <form className={`search${open ? ' open' : ''}`} role="search" onSubmit={(e) => {
@@ -126,8 +136,8 @@ export function Topbar() {
           <input
             ref={input}
             type="search"
-            placeholder="作品・キャスト・ジャンル"
-            aria-label="検索"
+            placeholder={t.searchPh}
+            aria-label={t.search}
             autoComplete="off"
             value={q}
             tabIndex={open ? 0 : -1}
@@ -138,7 +148,7 @@ export function Topbar() {
               timer.current = setTimeout(() => runSearch(v.trim()), 350)
             }}
           />
-          <button type="button" className="search-btn" aria-label={open ? '検索を閉じる' : '検索を開く'} aria-expanded={open} onClick={toggleSearch}>
+          <button type="button" className="search-btn" aria-label={open ? t.searchClose : t.searchOpen} aria-expanded={open} onClick={toggleSearch}>
             <SearchIcon />
           </button>
         </form>

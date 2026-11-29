@@ -7,6 +7,7 @@ import type { Movie, Profile } from '@/lib/types'
 import { getBrowserSupabase } from '@/lib/supabase/client'
 import { fetchLikedMovies, getProfile, likeMovie, unlikeMovie } from '@/lib/supabase/data'
 import { localList, slim } from '@/lib/localList'
+import { DICT, LANG_COOKIE, type Dict, type Lang } from '@/lib/i18n'
 
 export interface SearchState {
   q: string
@@ -15,6 +16,9 @@ export interface SearchState {
 }
 
 interface AppState {
+  lang: Lang
+  t: Dict
+  setLang: (l: Lang) => void
   user: User | null
   profile: Profile | null
   authEnabled: boolean
@@ -44,9 +48,11 @@ export function useApp() {
 /** サーバー (Supabase) に保存できるのは TMDB の実作品だけ */
 const isRemote = (id: string) => /^\d+$/.test(id)
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
+export function AppProvider({ children, initialLang }: { children: React.ReactNode; initialLang: Lang }) {
   const router = useRouter()
   const supabase = getBrowserSupabase()
+  const [lang, setLangState] = useState<Lang>(initialLang)
+  const t = DICT[lang]
 
   /* ---------- toast ---------- */
   const [toastMsg, setToastMsg] = useState<string | null>(null)
@@ -83,22 +89,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = useCallback(async () => {
     if (!supabase) {
-      toast('ログインは Supabase の環境変数を設定すると利用できます')
+      toast(t.toast.loginOff)
       return
     }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${location.origin}/auth/callback` },
     })
-    if (error) toast('ログインに失敗しました')
-  }, [supabase, toast])
+    if (error) toast(t.toast.loginFail)
+  }, [supabase, toast, t])
 
   const signOut = useCallback(async () => {
     await supabase?.auth.signOut()
-    toast('ログアウトしました')
+    toast(t.toast.loggedOut)
     router.push('/')
     router.refresh()
-  }, [supabase, router, toast])
+  }, [supabase, router, toast, t])
 
   const reloadProfile = useCallback(async () => {
     if (supabase && user) setProfile(await getProfile(supabase, user.id))
@@ -117,7 +123,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const toggleList = useCallback(
     async (m: Movie) => {
       const adding = !ids.has(m.id)
-      const msg = adding ? `「${m.title}」をマイリストに追加しました` : `「${m.title}」をマイリストから外しました`
+      const msg = adding ? t.toast.added(m.title) : t.toast.removed(m.title)
       if (user && supabase && isRemote(m.id)) {
         const prev = remoteList
         setRemoteList(adding ? [...prev, slim(m)] : prev.filter((x) => x.id !== m.id))
@@ -127,7 +133,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         } catch (err) {
           console.error(err)
           setRemoteList(prev)
-          toast('マイリストを更新できませんでした')
+          toast(t.toast.listFail)
         }
         return
       }
@@ -135,7 +141,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       localList.set(adding ? [...cur, slim(m)] : cur.filter((x) => x.id !== m.id))
       toast(msg)
     },
-    [ids, user, supabase, remoteList, toast],
+    [ids, user, supabase, remoteList, toast, t],
   )
 
   /* ---------- modal / search ---------- */
@@ -144,7 +150,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const closeMovie = useCallback(() => setCurrent(null), [])
   const [search, setSearch] = useState<SearchState | null>(null)
 
+  /* ---------- language ---------- */
+  const setLang = useCallback(
+    (l: Lang) => {
+      document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`
+      document.documentElement.lang = l
+      setLangState(l)
+      setSearch(null) // 検索結果は前の言語のままなので捨てる
+      router.refresh() // サーバー側で TMDB を新しい言語で取り直す
+    },
+    [router],
+  )
+
   const value: AppState = {
+    lang, t, setLang,
     user, profile, authEnabled: !!supabase, signIn, signOut, reloadProfile,
     watchlist, inList, toggleList,
     current, openMovie, closeMovie,

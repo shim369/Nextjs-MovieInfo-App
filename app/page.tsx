@@ -1,10 +1,9 @@
 import { getHomeLists } from '@/lib/tmdb'
+import { getLang } from '@/lib/lang'
 import { HomeClient } from '@/components/HomeClient'
 
-// TMDB のリストは 1 時間ごとに再取得 (ISR)
-export const revalidate = 3600
-
+// 言語を Cookie から読むので動的レンダリング。TMDB への fetch 自体は lib/tmdb.ts で 1 時間キャッシュ
 export default async function Home() {
-  const lists = await getHomeLists()
+  const lists = await getHomeLists(await getLang())
   return <HomeClient lists={lists} />
 }

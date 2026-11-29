@@ -227,3 +227,9 @@ footer.site .logo { font-size: 18px }
 .toast.show { opacity: 1; transform: translate(-50%, 0) }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important } }
+
+/* language toggle */
+.lang { display: flex; padding: 3px; gap: 2px; border-radius: 999px; border: 1px solid var(--line); background: rgba(20, 20, 24, .55); font-family: var(--cond); font-size: 12px; letter-spacing: .08em; transition: border-color .25s }
+.lang:hover { border-color: var(--gold) }
+.lang span { padding: 4px 9px; border-radius: 999px; color: var(--mute); transition: color .25s, background .25s }
+.lang span.on { color: #1d1407; background: var(--gold-grad) }
