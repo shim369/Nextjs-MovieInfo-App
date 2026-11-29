@@ -6,38 +6,38 @@
 
 ![Screenshot](docs/screenshot.png)
 
-A movie information app built with Next.js, TypeScript and the [TMDB API](https://www.themoviedb.org/documentation/api).
-It shows now-playing and popular movies in Japanese, with search, details and trailers.
-Users can sign in with Google (Supabase Auth), like movies and edit their profile.
+A movie information app built with Next.js (App Router), TypeScript and the [TMDB API](https://www.themoviedb.org/documentation/api).
+It shows now-playing, trending and popular movies in Japanese, in a dark, cinema-style UI with search, details and trailers.
+Users can sign in with Google (Supabase Auth), keep a watchlist and edit their profile.
 
 ## Features
 
-- A movie carousel, plus now-playing and popular lists
-- Movie search (through an API route, so the TMDB key stays on the server)
+- Featured hero slider, plus trending, new, popular and genre rows
+- Movie search and details through Route Handlers, so the TMDB key stays on the server
 - Movie details in a modal: overview, cast and the YouTube trailer
-- Google sign-in with Supabase Auth
-- Likes and a profile page (nickname, avatar upload) stored in Supabase
+- Watchlist: saved to Supabase when signed in, to `localStorage` for guests
+- Google sign-in with Supabase Auth, and a profile page (nickname, birthdate, country, avatar upload)
+- Sample mode: without `TMDB_API_KEY`, the app shows fictional sample movies
 
 ## Tech stack
 
 | | |
 |---|---|
-| Framework | Next.js 13 (Pages Router) / React 18 |
+| Framework | Next.js 16 (App Router, Turbopack) / React 19 |
 | Language | TypeScript |
-| Styling | Tailwind CSS / CSS Modules / Swiper |
+| Styling | Global CSS / `next/font` / `next/image` |
 | Data | TMDB API |
-| Auth and database | Supabase (Auth, Postgres, Storage) |
+| Auth and database | Supabase (`@supabase/ssr`, Auth, Postgres, Storage) |
 | Hosting | Vercel |
 
 ## Getting started
 
-Create `.env.local`:
+Requires Node.js 24. Create `.env.local`:
 
 ```bash
 TMDB_API_KEY=your-tmdb-api-key
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
-NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
 ```bash
@@ -45,4 +45,17 @@ npm install
 npm run dev   # http://localhost:3000
 ```
 
-The Supabase project needs `users`, `movies` and `likes` tables and an `avatars` storage bucket, and Google enabled as an auth provider.
+Every variable is optional: without `TMDB_API_KEY` the app shows sample movies, and without the Supabase variables sign-in is disabled and the watchlist is stored in the browser.
+
+The Supabase project needs `users`, `movies` and `likes` tables and an `avatars` storage bucket, with Google enabled as an auth provider.
+Add `http://localhost:3000/auth/callback` (and the same path on your production domain) to the allowed redirect URLs.
+
+## Project structure
+
+```
+app/                 pages, layout and Route Handlers (api/search, api/movies/[id], auth/callback)
+components/          UI (hero, rows, cards, modal, top bar, profile)
+lib/tmdb.ts          TMDB access (server only) and sample data fallback
+lib/supabase/        Supabase clients and data helpers
+proxy.ts             refreshes the Supabase session cookie
+```
