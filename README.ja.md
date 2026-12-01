@@ -8,15 +8,14 @@
 
 Next.js(App Router)・TypeScript・[TMDB API](https://www.themoviedb.org/documentation/api) で作った映画情報アプリです。
 上映中・トレンド・人気の映画を、映画館のようなダークな画面に日本語で表示し、検索・詳細・予告編を見られます。
-Google でログイン(Supabase Auth)すると、マイリストを保存したり、プロフィールを編集したりできます。
+気になる作品はマイリストに保存できます(ブラウザに保存されるので、会員登録は不要です)。
 
 ## 機能
 
 - 注目作品のヒーロースライダーと、トレンド・新着・人気・ジャンル別の一覧
 - 映画の検索と詳細(Route Handler 経由なので、TMDB のキーはサーバー側だけで使う)
 - モーダルでの映画の詳細(あらすじ・キャスト・YouTube の予告編)
-- マイリスト(ログイン中は Supabase、ゲストはブラウザの `localStorage` に保存)
-- Supabase Auth による Google ログインと、プロフィールページ(ニックネーム・生年月日・居住国・アバター画像)
+- マイリスト(ブラウザの `localStorage` に保存。アカウント不要)
 - トップバーで日本語と英語を切り替え(画面の文言と TMDB のデータ。Cookie に保存)
 - サンプル表示: `TMDB_API_KEY` が無いときは架空の作品を表示
 
@@ -28,7 +27,6 @@ Google でログイン(Supabase Auth)すると、マイリストを保存した�
 | 言語 | TypeScript |
 | スタイル | グローバル CSS / `next/font` / `next/image` |
 | データ | TMDB API |
-| 認証・データベース | Supabase(`@supabase/ssr`・Auth・Postgres・Storage) |
 | ホスティング | Vercel |
 
 ## 起動方法
@@ -44,17 +42,14 @@ npm install
 npm run dev   # http://localhost:3000
 ```
 
-環境変数はどれも省略できます。`TMDB_API_KEY` が無ければサンプルの作品を表示し、Supabase の変数が無ければログインは使えず、マイリストはブラウザに保存されます。
-
-Supabase のプロジェクトには、`users`・`movies`・`likes` テーブルと `avatars` ストレージバケットが必要で、認証プロバイダーとして Google を有効にしておきます。
-リダイレクト先として `http://localhost:3000/auth/callback`(本番ドメインの同じパスも)を許可してください。
+環境変数は `TMDB_API_KEY` だけで、省略もできます。無い場合は架空の作品のサンプルを表示します。
 
 ## ディレクトリ構成
 
 ```
-app/                 ページ・レイアウト・Route Handler(api/search、api/movies/[id]、auth/callback)
-components/          UI(ヒーロー・一覧・カード・モーダル・トップバー・プロフィール)
+app/                 ページ・レイアウト・Route Handler(api/search、api/movies/[id])
+components/          UI(ヒーロー・一覧・カード・モーダル・トップバー)
 lib/tmdb.ts          TMDB の取得(サーバー専用)とサンプルデータ
-lib/supabase/        Supabase のクライアントとデータ操作
-proxy.ts             Supabase のセッション Cookie を更新
+lib/i18n.ts          日本語・英語の画面文言
+lib/localList.ts     マイリスト(localStorage に保存)
 ```
