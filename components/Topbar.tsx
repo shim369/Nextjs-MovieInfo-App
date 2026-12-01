@@ -16,7 +16,7 @@ const NAV = [
 ]
 
 export function Topbar() {
-  const { user, profile, signIn, setSearch, toast, lang, setLang, t } = useApp()
+  const { setSearch, toast, lang, setLang, t } = useApp()
   const pathname = usePathname()
   const router = useRouter()
   const isHome = pathname === '/'
@@ -90,9 +90,6 @@ export function Topbar() {
     }
   }
 
-  const name = profile?.nickname || user?.user_metadata?.full_name || user?.email || t.user
-  const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url
-
   return (
     <header className={`topbar${scrolled ? ' scrolled' : ''}${isHome ? '' : ' solid'}`}>
       <Link href="/" className="logo">MOVIE INFO</Link>
@@ -114,20 +111,6 @@ export function Topbar() {
           <span className={lang === 'ja' ? 'on' : undefined}>JA</span>
           <span className={lang === 'en' ? 'on' : undefined}>EN</span>
         </button>
-        {user ? (
-          <Link href={`/user/${user.id}`} className="user" aria-label={t.mypage}>
-            <span className="avatar">
-              {/* eslint-disable-next-line @next/next/no-img-element -- Supabase/Google の任意ホストの画像 */}
-              {avatarUrl ? <img src={avatarUrl} alt="" referrerPolicy="no-referrer" /> : [...name][0]}
-            </span>
-            <div><small>{t.mypage}</small><b>{name}</b></div>
-          </Link>
-        ) : (
-          <button type="button" className="user" onClick={signIn} aria-label={t.loginGoogle}>
-            <span className="avatar">G</span>
-            <div><small>{t.guest}</small><b>{t.login}</b></div>
-          </button>
-        )}
         <form className={`search${open ? ' open' : ''}`} role="search" onSubmit={(e) => {
           e.preventDefault()
           clearTimeout(timer.current)

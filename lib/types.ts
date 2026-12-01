@@ -36,9 +36,3 @@ export interface HomeLists {
   isSample: boolean
 }
 
-export interface Profile {
-  nickname: string
-  birthdate: string
-  country: string
-  avatar_url: string
-}

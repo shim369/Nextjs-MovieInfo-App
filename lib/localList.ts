@@ -1,6 +1,6 @@
 import type { Movie } from './types'
 
-/** ゲスト用マイリスト (localStorage) を useSyncExternalStore で読むための小さなストア */
+/** マイリスト (localStorage) を useSyncExternalStore で読むための小さなストア */
 const KEY = 'mi_watchlist_v2'
 const EMPTY: Movie[] = []
 const listeners = new Set<() => void>()
